@@ -180,6 +180,26 @@ return {
     -- QuickSelect
     ----------------------------------------------------
     { key = "Space", mods = "SUPER", action = act.QuickSelect },
+    -- 画面上の .pdf のパスにラベルを付け、選んだものを既定のアプリ（プレビュー）で開く
+    {
+      key = "o",
+      mods = "SUPER|SHIFT",
+      action = act.QuickSelectArgs({
+        label = "open pdf",
+        patterns = { "[\\w\\-./~]+\\.pdf" },
+        action = wezterm.action_callback(function(window, pane)
+          local path = window:get_selection_text_for_pane(pane)
+          path = path:gsub("^~", os.getenv("HOME"))
+          if not path:match("^/") then
+            local cwd_uri = pane:get_current_working_dir()
+            if cwd_uri then
+              path = cwd_uri.file_path .. "/" .. path
+            end
+          end
+          wezterm.open_with(path)
+        end),
+      }),
+    },
 
     ----------------------------------------------------
     -- Cheatsheet
